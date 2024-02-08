@@ -6,3 +6,6 @@
 ## v0.5.0 — 2022-06-09
 - review Add contract tests for temperature excursion and door tamper implementation notes in DEVLOG
 
+## v0.7.0 — 2024-02-08
+- expand Add offline fridge scenario demo runner implementation notes in DEVLOG
+
