@@ -18,7 +18,7 @@ class AlarmContractTests(unittest.TestCase):
         self.assertEqual(update_alarm(state, cfg, 4.2, False, 2000), "ok")
         self.assertTrue(state.excursion_active)
 
-    def test_door_grace_latches_tamper(self):
+    def test_door_grace_latches_tamper_and_ack_clears(self):
         state = AlarmState()
         cfg = AlarmConfig()
         self.assertEqual(update_alarm(state, cfg, 4.0, True, 0), "ok")
@@ -26,6 +26,9 @@ class AlarmContractTests(unittest.TestCase):
         self.assertEqual(update_alarm(state, cfg, 4.0, True, 120000), "door")
         self.assertTrue(state.tamper_latched)
         self.assertEqual(update_alarm(state, cfg, 4.0, False, 125000), "tamper")
+        update_alarm(state, cfg, 4.0, False, 126000, ack_tamper=True)
+        self.assertFalse(state.tamper_latched)
+        self.assertEqual(update_alarm(state, cfg, 4.0, False, 127000), "ok")
 
     def test_telemetry_payload_is_json_with_expected_keys(self):
         state = AlarmState()
