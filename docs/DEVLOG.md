@@ -9,3 +9,6 @@
 ## v0.7.0 — 2024-02-08
 - expand Add offline fridge scenario demo runner implementation notes in DEVLOG
 
+## v0.11.0 — 2026-03-27
+- refine Add cold excursion reset and simulation script tests implementation notes in DEVLOG
+
