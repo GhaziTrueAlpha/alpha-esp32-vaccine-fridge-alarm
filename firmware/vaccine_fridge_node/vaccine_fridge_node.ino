@@ -17,6 +17,8 @@
 #define BUZZER_PIN 26
 #define LED_PIN 25
 #define SAMPLE_INTERVAL_MS 5000UL
+#define PERSIST_INTERVAL_MS 300000UL
+#define DOOR_DEBOUNCE_MS 50UL
 #define BUFFER_SIZE 24
 
 struct BufferedSample { long epoch; float temp_c; bool door_open; uint8_t alarm; };
@@ -29,8 +31,8 @@ AlarmConfig config;
 AlarmState state;
 BufferedSample ringBuffer[BUFFER_SIZE];
 uint8_t bufHead = 0, bufCount = 0;
-bool pendingAck = false, pendingReset = false;
-unsigned long lastSampleMs = 0, lastAlarmPublishMs = 0;
+bool pendingAck = false, pendingReset = false, lastDoorRaw = false, doorStable = false;
+unsigned long lastDoorChangeMs = 0, lastSampleMs = 0, lastPersistMs = 0, lastAlarmPublishMs = 0;
 unsigned long nextWifiAttempt = 0, nextMqttAttempt = 0, mqttBackoffMs = 1000;
 float lastTempC = NAN;
 String lastAlarmJson = "";
@@ -48,7 +50,11 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
 }
 
 bool readDoorOpen() {
-  return digitalRead(DOOR_PIN) == HIGH;
+  bool raw = digitalRead(DOOR_PIN) == HIGH;
+  unsigned long now = millis();
+  if (raw != lastDoorRaw) { lastDoorRaw = raw; lastDoorChangeMs = now; }
+  if (now - lastDoorChangeMs >= DOOR_DEBOUNCE_MS) doorStable = raw;
+  return doorStable;
 }
 
 long currentEpoch() {
@@ -125,6 +131,7 @@ void savePersistedState() {
   prefs.putBool("exc", state.excursion_active);
   prefs.putBool("tamper", state.tamper_latched);
   prefs.end();
+  lastPersistMs = millis();
 }
 
 void maintainNetwork() {
@@ -166,6 +173,9 @@ void setup() {
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   configTime(0, 0, "pool.ntp.org");
+  lastDoorRaw = digitalRead(DOOR_PIN) == HIGH;
+  doorStable = lastDoorRaw;
+  lastDoorChangeMs = millis();
 }
 
 void loop() {
@@ -185,7 +195,7 @@ void loop() {
   enqueueSample(epoch, tempC, doorOpen, kind);
   if (mqtt.connected()) flushBuffer();
   publishAlarm(false, tempC);
-  if (kind != lastKind) {
+  if (lastPersistMs == 0 || kind != lastKind || now - lastPersistMs >= PERSIST_INTERVAL_MS) {
     savePersistedState();
     lastKind = kind;
   }
