@@ -4,12 +4,15 @@ import math
 from dataclasses import dataclass
 
 FIRMWARE_VERSION = "0.1.0"
+ALARM_NAMES = ("ok", "cold", "hot", "door", "tamper", "sensor")
 
 @dataclass
 class AlarmConfig:
     min_c: float = 2.0
     max_c: float = 8.0
     door_grace_ms: int = 120000
+    valid_low_c: float = -40.0
+    valid_high_c: float = 125.0
 
 @dataclass
 class AlarmState:
@@ -23,6 +26,8 @@ class AlarmState:
     door_opened_ms: int = 0
 
 def update_alarm(state, cfg, temp_c, door_open, now_ms, ack_tamper=False, reset_excursion=False):
+    if ack_tamper:
+        state.tamper_latched = False
     if reset_excursion:
         state.excursion_active = False
         state.initialized = False
@@ -35,6 +40,9 @@ def update_alarm(state, cfg, temp_c, door_open, now_ms, ack_tamper=False, reset_
     else:
         state.door_open = False
         state.door_opened_ms = 0
+    if temp_c is None or not math.isfinite(temp_c) or temp_c < cfg.valid_low_c or temp_c > cfg.valid_high_c:
+        state.kind = "sensor"
+        return state.kind
     if not state.initialized:
         state.min_seen_c = temp_c
         state.max_seen_c = temp_c
@@ -54,13 +62,12 @@ def update_alarm(state, cfg, temp_c, door_open, now_ms, ack_tamper=False, reset_
         state.kind = "tamper"
     else:
         state.kind = "ok"
-    if ack_tamper:
-        state.tamper_latched = False
     return state.kind
 
 def telemetry_payload(state, temp_c, door_open, epoch, buffered=0, firmware_version=FIRMWARE_VERSION):
+    valid = temp_c is not None and math.isfinite(temp_c)
     return json.dumps({
-        "fw": firmware_version, "epoch": int(epoch), "temp_c": round(float(temp_c), 2),
+        "fw": firmware_version, "epoch": int(epoch), "temp_c": round(float(temp_c), 2) if valid else -999.0,
         "door_open": bool(door_open), "alarm": state.kind,
         "min_c": round(state.min_seen_c, 2) if state.initialized else None,
         "max_c": round(state.max_seen_c, 2) if state.initialized else None,
