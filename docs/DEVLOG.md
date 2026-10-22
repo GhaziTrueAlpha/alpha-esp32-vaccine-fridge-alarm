@@ -12,3 +12,6 @@
 ## v0.11.0 — 2026-03-27
 - refine Add cold excursion reset and simulation script tests implementation notes in DEVLOG
 
+## v0.15.0 — 2026-10-22
+- tighten Add edge-contract tests for sensor fault reset and re-latched tamper implementation notes in DEVLOG
+
