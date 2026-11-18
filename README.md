@@ -4,15 +4,15 @@
 
 **Stack:** IoT - ESP32 + MQTT
 
-**Status:** v0.15.0 development checkpoint (2026-10-22)
+**Status:** v0.17.0 development checkpoint (2026-11-18)
 
 ## Recent checkpoints
-- v0.10.0 (2026-03-21): Add door ack and reset contract tests
-- v0.11.0 (2026-03-27): refine Add cold excursion reset and simulation script tests implementation notes in DEVLOG
 - v0.12.0 (2026-08-15): Add cold excursion reset and simulation script tests
 - v0.13.0 (2026-09-02): Harden firmware door debounce and NVS write throttling
 - v0.14.0 (2026-10-20): Harden alarm core for sensor faults ack-while-ajar and envelope reset
 - v0.15.0 (2026-10-22): tighten Add edge-contract tests for sensor fault reset and re-latched tamper implementation notes in DEVLOG
+- v0.16.0 (2026-11-10): Add edge-contract tests for sensor fault reset and re-latched tamper
+- v0.17.0 (2026-11-18): refine Add firmware wiring contract tests and bump release version implementation notes in DEVLOG
 
 ## Next milestone
-- v0.16.0: Add edge-contract tests for sensor fault reset and re-latched tamper
+- v1.0.0: Add firmware wiring contract tests and bump release version

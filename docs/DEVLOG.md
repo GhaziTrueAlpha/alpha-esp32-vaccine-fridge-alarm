@@ -15,3 +15,6 @@
 ## v0.15.0 — 2026-10-22
 - tighten Add edge-contract tests for sensor fault reset and re-latched tamper implementation notes in DEVLOG
 
+## v0.17.0 — 2026-11-18
+- refine Add firmware wiring contract tests and bump release version implementation notes in DEVLOG
+
