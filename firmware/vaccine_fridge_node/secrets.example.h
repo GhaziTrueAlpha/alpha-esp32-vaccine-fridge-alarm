@@ -9,4 +9,4 @@
 #define MIN_TEMP_C 2.0f
 #define MAX_TEMP_C 8.0f
 #define DOOR_GRACE_MS 120000UL
-#define FIRMWARE_VERSION "0.1.0"
+#define FIRMWARE_VERSION "1.0.0"
